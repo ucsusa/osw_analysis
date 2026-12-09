@@ -20,6 +20,11 @@ if __name__ == "__main__":
 
     net_load_df = net_load_df.resample('D').sum().loc[:snakemake.config['end_date']]
 
+    net_load_df.to_csv(snakemake.output.daily_load)
+    #net_load_df.to_csv('net_load_data.csv')
+    print(net_load_df)
+
+    
     ebr_thresh = snakemake.config['Elevated Blackout Risk']
     hbr_thresh = snakemake.config["Higher Blackout Risk"]
 
@@ -34,5 +39,5 @@ if __name__ == "__main__":
         ax.set_ylim(snakemake.config['y_min'], hbr_thresh+snakemake.config['y_exceed'])
         ax.legend()
 
-        plt.savefig(snakemake.output[0])
+        plt.savefig(snakemake.output.reliability_figure)
 
