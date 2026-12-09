@@ -21,12 +21,30 @@ if __name__ == "__main__":
     net_load_df = net_load_df.resample('D').sum().loc[:snakemake.config['end_date']]
 
     net_load_df.to_csv(snakemake.output.daily_load)
-    #net_load_df.to_csv('net_load_data.csv')
-    print(net_load_df)
 
-    
     ebr_thresh = snakemake.config['Elevated Blackout Risk']
     hbr_thresh = snakemake.config["Higher Blackout Risk"]
+
+    ebr_days = (~net_load_df[net_load_df>ebr_thresh].isna()).sum()
+    hbr_days = (~net_load_df[net_load_df>hbr_thresh].isna()).sum()
+
+    risk_days = pd.DataFrame({'ebr_days': ebr_days, 'hbr_days': hbr_days})
+    risk_days.to_csv(snakemake.output.risk_days, index_label='series')
+
+    native_col = 'NativeLoad'
+    net_col = f"NetLoad{snakemake.config['osw_capacity']}MW"
+
+    def pct_reduction(days):
+        if days[native_col] == 0:
+            return "n/a"
+        return f"{100 * (days[native_col] - days[net_col]) / days[native_col]:.0f}% reduction"
+
+    arrow = r"$\rightarrow$"
+    risk_text = (
+        f"Days above threshold (without {arrow} with {snakemake.config['osw_capacity']:,} MW offshore wind)\n"
+        f"Elevated or higher (>{ebr_thresh:,} MWh): {ebr_days[native_col]} {arrow} {ebr_days[net_col]} ({pct_reduction(ebr_days)})\n"
+        f"Higher (>{hbr_thresh:,} MWh): {hbr_days[native_col]} {arrow} {hbr_days[net_col]} ({pct_reduction(hbr_days)})"
+    )
 
     with plt.style.context(style):
         fig, ax = plt.subplots(figsize=(10,6))
@@ -37,7 +55,12 @@ if __name__ == "__main__":
         ax.fill_between(x = net_load_df.index, y1=hbr_thresh, y2=hbr_thresh+100e3, color='crimson', alpha=0.5, label='Higher Blackout Risk')
 
         ax.set_ylim(snakemake.config['y_min'], hbr_thresh+snakemake.config['y_exceed'])
+        ax.set_xlabel('')
         ax.legend()
 
+        ax.text(0.98, 0.03, risk_text, transform=ax.transAxes, ha='right', va='bottom',
+                fontsize=9, zorder=20, bbox=dict(facecolor='white', alpha=0.85, edgecolor='none'))
+
+        plt.tight_layout()
         plt.savefig(snakemake.output.reliability_figure)
 
