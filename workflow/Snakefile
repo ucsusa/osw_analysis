@@ -66,7 +66,8 @@ rule estimate_reliability:
         net_load = DATA_DIR/f"net_hourly_isone_load_{config['start_date']}_{config['end_date']}.csv"
     output:
         reliability_figure = RESULTS_DIR/f"isone_osw_reliability_{config['start_date']}_{config['end_date']}.png",
-        daily_load = RESULTS_DIR/f"net_daily_load_{config['start_date']}_{config['end_date']}.csv"
+        daily_load = RESULTS_DIR/f"net_daily_load_{config['start_date']}_{config['end_date']}.csv",
+        risk_days = RESULTS_DIR/f"risk_day_counts_{config['start_date']}_{config['end_date']}.csv"
     script:
         "scripts/plot_reliability.py"
 
