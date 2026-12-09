@@ -75,5 +75,4 @@ rule build_dag:
     output:
         "dag.png"
     shell:
-
         "snakemake estimate_reliability --dag | dot -Tpng > {output}"
