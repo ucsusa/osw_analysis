@@ -62,3 +62,6 @@ snakemake -j1
 # or
 snakemake estimate_reliability -j1
 ```
+
+### UCS Publication Figure
+To produce UCS publication figures, users must clone and install the [UCS style package](https://github.com/ucsusa/UCSmpl) from GitHub.
