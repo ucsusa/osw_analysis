@@ -16,7 +16,7 @@ if __name__ == "__main__":
         ],
         "location": {"longitude": snakemake.config['longitude'], 
                      "latitude": snakemake.config['latitude']},
-        "date": [snakemake.config['start_date']+"/"+snakemake.config['end_date']],
+        "date": [snakemake.config['start_date']+"/"+snakemake.params.era5_end_date],
         "data_format": "csv",
     }
     target = snakemake.output.archive

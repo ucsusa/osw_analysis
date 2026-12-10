@@ -49,7 +49,7 @@ if __name__ == "__main__":
     with plt.style.context(style):
         fig, ax = plt.subplots(figsize=(10,6))
 
-        net_load_df.plot(ax=ax, zorder=10)
+        net_load_df.plot(ax=ax, zorder=10, color={native_col:'tab:blue', net_col:'tab:orange'})
 
         ax.fill_between(x = net_load_df.index, y1=ebr_thresh, y2=hbr_thresh, color='gold', alpha=0.5, label='Elevated Blackout Risk')
         ax.fill_between(x = net_load_df.index, y1=hbr_thresh, y2=hbr_thresh+100e3, color='crimson', alpha=0.5, label='Higher Blackout Risk')
