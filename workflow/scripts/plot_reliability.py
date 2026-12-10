@@ -66,15 +66,14 @@ if __name__ == "__main__":
 
         ax.set_ylim(snakemake.config['y_min'], hbr_thresh+snakemake.config['y_exceed'])
         ax.set_xlabel('')
-        ax.legend()
+        ax.legend(frameon=False)
 
         ax.text(0.98, 0.03, risk_text, transform=ax.transAxes, ha='right', va='bottom',
                 fontsize=9, zorder=20, bbox=dict(facecolor='white', alpha=0.85, edgecolor='none'))
+        plt.tight_layout()
 
         if "ucs" in style:
             UCSmpl.apply_ucs_fonts(ax, labelsize=16, titlesize=20)
             # add a UCS watermark with adjusted fontsize and location.
-            UCSmpl.add_copyright_watermark(fig, fontsize=10, x=1, y=-.01)
-        plt.tight_layout()
+            UCSmpl.add_copyright_watermark(fig, fontsize=10, x=0.98, y=0.01)
         plt.savefig(snakemake.output.reliability_figure, dpi=dpi)
-
