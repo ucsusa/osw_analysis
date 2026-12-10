@@ -47,12 +47,22 @@ if __name__ == "__main__":
     )
 
     with plt.style.context(style):
-        fig, ax = plt.subplots(figsize=(10,6))
+        if "ucs" in style:
+            UCSmpl.set_company_fonts()
+        
+        width_pixels = 1500
+        width = 10 # inches
+        height = 6 # inches
+        dpi = width_pixels/width
+
+        fig, ax = plt.subplots(figsize=(width,height))
 
         net_load_df.plot(ax=ax, zorder=10, color={native_col:'tab:blue', net_col:'tab:orange'})
 
-        ax.fill_between(x = net_load_df.index, y1=ebr_thresh, y2=hbr_thresh, color='gold', alpha=0.5, label='Elevated Blackout Risk')
-        ax.fill_between(x = net_load_df.index, y1=hbr_thresh, y2=hbr_thresh+100e3, color='crimson', alpha=0.5, label='Higher Blackout Risk')
+        ax.fill_between(x = net_load_df.index, y1=ebr_thresh, y2=hbr_thresh, 
+                        color='gold', alpha=0.5, label='Elevated Blackout Risk')
+        ax.fill_between(x = net_load_df.index, y1=hbr_thresh, y2=hbr_thresh+snakemake.config['y_exceed'], 
+                        color='crimson', alpha=0.5, label='Higher Blackout Risk')
 
         ax.set_ylim(snakemake.config['y_min'], hbr_thresh+snakemake.config['y_exceed'])
         ax.set_xlabel('')
@@ -61,6 +71,10 @@ if __name__ == "__main__":
         ax.text(0.98, 0.03, risk_text, transform=ax.transAxes, ha='right', va='bottom',
                 fontsize=9, zorder=20, bbox=dict(facecolor='white', alpha=0.85, edgecolor='none'))
 
+        if "ucs" in style:
+            UCSmpl.apply_ucs_fonts(ax, labelsize=16, titlesize=20)
+            # add a UCS watermark with adjusted fontsize and location.
+            UCSmpl.add_copyright_watermark(fig, fontsize=10, x=1, y=-.01)
         plt.tight_layout()
-        plt.savefig(snakemake.output.reliability_figure)
+        plt.savefig(snakemake.output.reliability_figure, dpi=dpi)
 
